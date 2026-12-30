@@ -2,7 +2,7 @@
 
 ## Installation
 
-Requires Ruby 3.3 or newer.
+Requires Ruby 3.1 or newer.
 
 Install the gem and add to the application's Gemfile by executing:
 

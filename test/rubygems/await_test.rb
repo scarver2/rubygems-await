@@ -64,10 +64,10 @@ module Rubygems
       ::Bundler.reset!
     end
 
-    def invoke(*)
+    def invoke(*args)
       @installed_specs.clear
 
-      @cmd.invoke(*)
+      @cmd.invoke(*args)
     ensure
       Gem::Specification.unresolved_deps.clear
       Gem.loaded_specs.clear
@@ -110,6 +110,11 @@ module Rubygems
       missing = awaiter.collection
       capture_output { awaiter.process_collection(missing) }
       assert_equal({ "example" => Set[pending] }, missing)
+    end
+
+    test "accepts an explicit HTTPS source" do
+      @cmd.handle_options %w[--source https://example.org/ example:1.0.0]
+      assert_equal "https://example.org/", @cmd.options[:source]
     end
 
     test "run with no args" do
