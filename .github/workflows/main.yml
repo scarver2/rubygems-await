@@ -20,7 +20,7 @@ jobs:
         os: [ubuntu-latest]
         ruby: ["3.3", "3.4", "4.0", "4.1", ruby-head, truffleruby]
         include:
-          - os: macos-15-intel
+          - os: macos-26-intel
             ruby: "3.3"
           - os: windows-latest
             ruby: "3.3"
