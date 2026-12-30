@@ -45,14 +45,15 @@ jobs:
           rubygems: ${{ matrix.bundler == '4.1.4' && '4.1.4' || 'default' }}
           bundler-cache: true
       - name: Verify toolchain
+        if: matrix.bundler != 'default'
         env:
           EXPECTED_BUNDLER: ${{ matrix.bundler }}
         shell: bash
         run: |
-          bundle exec ruby -rbundler -e '
+          bundle exec ruby -e '
             puts RUBY_DESCRIPTION, Bundler::VERSION
             expected = ENV.fetch("EXPECTED_BUNDLER")
-            abort "Expected Bundler #{expected}" unless expected == "default" || Bundler::VERSION == expected
+            abort "Expected Bundler #{expected}" unless Bundler::VERSION == expected
           '
       - name: Run the default task
         run: bundle exec rake
