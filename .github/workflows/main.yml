@@ -13,17 +13,21 @@ permissions:
 jobs:
   build:
     runs-on: ${{ matrix.os }}
-    name: Test on ${{ matrix.os }} (Ruby ${{ matrix.ruby }})
+    name: ${{ matrix.os }} / Ruby ${{ matrix.ruby }} / Bundler ${{ matrix.bundler }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        ruby: ["3.3", "3.4", "4.0", "4.1", ruby-head, truffleruby]
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
+        ruby: ["3.3"]
+        bundler: ["2.5.22", "4.1.4"]
         include:
-          - os: macos-26-intel
-            ruby: "3.3"
-          - os: windows-latest
-            ruby: "3.3"
+          - { os: ubuntu-latest, ruby: "3.1", bundler: "2.6.9" }
+          - { os: ubuntu-latest, ruby: "3.2", bundler: "4.1.4" }
+          - { os: ubuntu-latest, ruby: "3.4", bundler: "4.1.4" }
+          - { os: ubuntu-latest, ruby: "4.0", bundler: "4.1.4" }
+          - { os: ubuntu-latest, ruby: "4.1", bundler: "4.1.4" }
+          - { os: ubuntu-latest, ruby: ruby-head, bundler: default }
+          - { os: ubuntu-latest, ruby: truffleruby, bundler: default }
 
     steps:
       - name: Harden Runner
@@ -36,9 +40,20 @@ jobs:
         uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           ruby-version: ${{ matrix.ruby }}
-          # Windows installs the latest Bundler, so update its RubyGems counterpart too.
-          rubygems: ${{ runner.os == 'Windows' && 'latest' || 'default' }}
+          bundler: ${{ matrix.bundler }}
+          # Match the RubyGems client to Bundler 4.1 on older interpreters.
+          rubygems: ${{ matrix.bundler == '4.1.4' && '4.1.4' || 'default' }}
           bundler-cache: true
+      - name: Verify toolchain
+        env:
+          EXPECTED_BUNDLER: ${{ matrix.bundler }}
+        shell: bash
+        run: |
+          bundle exec ruby -rbundler -e '
+            puts RUBY_DESCRIPTION, Bundler::VERSION
+            expected = ENV.fetch("EXPECTED_BUNDLER")
+            abort "Expected Bundler #{expected}" unless expected == "default" || Bundler::VERSION == expected
+          '
       - name: Run the default task
         run: bundle exec rake
 

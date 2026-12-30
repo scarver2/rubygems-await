@@ -3,6 +3,7 @@
 require_relative "await/version"
 require "bundler/vendored_uri"
 require "rubygems/remote_fetcher"
+require "set"
 
 module Rubygems
   module Await

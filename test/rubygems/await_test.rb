@@ -64,10 +64,10 @@ module Rubygems
       ::Bundler.reset!
     end
 
-    def invoke(*)
+    def invoke(*args)
       @installed_specs.clear
 
-      @cmd.invoke(*)
+      @cmd.invoke(*args)
     ensure
       Gem::Specification.unresolved_deps.clear
       Gem.loaded_specs.clear
