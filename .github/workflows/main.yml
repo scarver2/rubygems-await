@@ -20,7 +20,7 @@ jobs:
         os: [ubuntu-latest]
         ruby: ["3.3", "3.4", "4.0", "4.1", ruby-head, truffleruby]
         include:
-          - os: macos-latest
+          - os: macos-15
             ruby: "3.3"
           - os: windows-latest
             ruby: "3.3"
@@ -36,6 +36,8 @@ jobs:
         uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           ruby-version: ${{ matrix.ruby }}
+          # Windows installs the latest Bundler, so update its RubyGems counterpart too.
+          rubygems: ${{ runner.os == 'Windows' && 'latest' || 'default' }}
           bundler-cache: true
       - name: Run the default task
         run: bundle exec rake
