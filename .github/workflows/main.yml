@@ -12,44 +12,18 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    name: Test on ${{ matrix.os.name }} (${{ matrix.ruby.name }})
+    runs-on: ${{ matrix.os }}
+    name: Test on ${{ matrix.os }} (Ruby ${{ matrix.ruby }})
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - { name: Ubuntu, value: ubuntu-22.04 }
-
-        ruby:
-          - { name: ruby-3.1, value: 3.1.4 }
-          - { name: ruby-3.2, value: 3.2.2 }
-          - { name: ruby-3.3, value: 3.3.5 }
-          - { name: ruby-3.4, value: "3.4" }
-          - { name: ruby-4.0, value: "4.0" }
-          - { name: ruby-4.1, value: "4.1" }
-
+        os: [ubuntu-latest]
+        ruby: ["3.3", "3.4", "4.0", "4.1", ruby-head, truffleruby]
         include:
-          - os: { name: macOS, value: macos-12 }
-            ruby: { name: ruby-3.1, value: 3.1.4 }
-            timeout: 10
-          - os: { name: macOS, value: macos-12 }
-            ruby: { name: ruby-3.2, value: 3.2.2 }
-            timeout: 10
-          - os: { name: macOS, value: macos-12 }
-            ruby: { name: ruby-3.3, value: 3.3.3 }
-            timeout: 10
-          - os: { name: Windows, value: windows-2022 }
-            ruby: { name: ruby-3.1, value: 3.1.4 }
-            timeout: 20
-          - os: { name: Windows, value: windows-2022 }
-            ruby: { name: ruby-3.2, value: 3.2.2 }
-            timeout: 20
-          - ruby: { name: truffleruby-24, value: truffleruby-24.0.1 }
-            timeout: 20
-          - ruby: { name: ruby-head, value: ruby-head }
-            timeout: 20
-          # - ruby: { name: jruby-9.4, value: jruby-9.4 }
-          #   timeout: 20
+          - os: macos-latest
+            ruby: "3.3"
+          - os: windows-latest
+            ruby: "3.3"
 
     steps:
       - name: Harden Runner
@@ -64,7 +38,7 @@ jobs:
           ruby-version: ${{ matrix.ruby.value }}
           bundler-cache: true
       - name: Run the default task
-        run: bin/rake
+        run: bundle exec rake
 
   all:
     name: Test All
